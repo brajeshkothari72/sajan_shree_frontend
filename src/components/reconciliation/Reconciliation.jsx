@@ -46,6 +46,22 @@ const Reconciliation = () => {
 
   useEffect(() => () => clearInterval(poll.current), []);
 
+  // Reloaded when a fresh result arrives, since matching by hand teaches it.
+  const [aliases, setAliases] = useState([]);
+  useEffect(() => {
+    if (!account) return;
+    api.getAliases(account).then(setAliases).catch(() => setAliases([]));
+  }, [account, resultKey]);
+
+  const forget = async (id) => {
+    try {
+      await api.deleteAlias(id);
+      setAliases((l) => l.filter((a) => a.id !== id));
+    } catch (e) {
+      setError(e.payload?.message || e.message);
+    }
+  };
+
   const pick = (s) => {
     setAccount(s.accountNumber);
     setFrom(isoDay(s.periodFrom));
@@ -274,6 +290,31 @@ const Reconciliation = () => {
       {phase === 'reconciling' && <div className="text-sm text-gray-500">Matching…</div>}
 
       {result && <MatchBoard key={resultKey} result={result} accountNumber={account} />}
+
+      {aliases.length > 0 && (
+        <details className="bg-white rounded-lg shadow px-4 py-3">
+          <summary className="cursor-pointer font-semibold text-blue-900">What it has learned ({aliases.length})</summary>
+          <p className="text-xs text-gray-500 mt-2">
+            Names you have matched by hand. They rank the matcher&apos;s choices and drive the suggestions. Remove one if it is wrong.
+          </p>
+          <div className="mt-1 divide-y divide-gray-200">
+            {aliases.map((a) => (
+              <div key={a.id} className="flex items-center justify-between gap-4 py-2 text-sm">
+                <span className="min-w-0">
+                  <b>{a.bankParty}</b> in the bank = <b>{a.booksParty}</b> in Tally
+                  <span className="ml-2 text-xs text-gray-500">{a.confirmed}×</span>
+                </span>
+                <button
+                  onClick={() => forget(a.id)}
+                  className="px-3 py-1 text-xs border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   );
 };

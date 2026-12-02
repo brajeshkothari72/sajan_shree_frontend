@@ -276,6 +276,15 @@ class ApiService {
     return this.request(`/reconciliation/manual-matches/${id}/undo`, { method: "POST" });
   }
 
+  // What the matcher has learned from approved matches, and taking a lesson back.
+  getAliases(accountNumber) {
+    return this.request(`/reconciliation/aliases?accountNumber=${encodeURIComponent(accountNumber)}`);
+  }
+
+  deleteAlias(id) {
+    return this.request(`/reconciliation/aliases/${id}`, { method: "DELETE" });
+  }
+
   // Add more API methods as needed...
 }
 

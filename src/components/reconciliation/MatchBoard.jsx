@@ -33,6 +33,7 @@ const MatchBoard = ({ result, accountNumber }) => {
   const [overId, setOverId] = useState(null);
   const [toast, setToast] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [dismissed, setDismissed] = useState(() => new Set());
   const drag = useRef(null);
   const toastTimer = useRef(null);
 
@@ -109,6 +110,9 @@ const MatchBoard = ({ result, accountNumber }) => {
         bankTotal: bt,
         booksTotal: kt,
         note: why,
+        // Who the person just said go together - this is what the matcher learns from.
+        bankParties: [...new Set(bank.map((r) => r.party))],
+        booksParties: [...new Set(books.map((r) => r.party))],
       });
       setData((d) => ({
         ...d,
@@ -237,6 +241,13 @@ const MatchBoard = ({ result, accountNumber }) => {
     );
   };
 
+  // Proposals from what the matcher has learned. Only those whose rows are all
+  // still unmatched are shown, so accepting or hand-matching one clears it.
+  const sugId = (s) => `${s.bankKeys.join('|')}##${s.bookGuids.join('|')}`;
+  const suggestions = (result.suggestions || []).filter(
+    (s) => !dismissed.has(sugId(s)) && s.bankKeys.every(bankRow) && s.bookGuids.every(booksRow)
+  );
+
   const nPicked = pickedBank.length + pickedBooks.length;
   const diff = bankTotal - booksTotal;
 
@@ -267,6 +278,52 @@ const MatchBoard = ({ result, accountNumber }) => {
           </div>
         ))}
       </div>
+
+      {data.outsideStatement?.count > 0 && (
+        <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-4 py-2.5 text-sm">
+          {data.outsideStatement.count} Tally voucher{data.outsideStatement.count === 1 ? '' : 's'} dated outside the
+          statement ({fmtDate(data.outsideStatement.from)} – {fmtDate(data.outsideStatement.to)}) weren&apos;t compared.
+        </div>
+      )}
+
+      {suggestions.length > 0 && (
+        <div className="bg-white rounded-lg shadow px-4 py-3 border-l-4 border-green-600">
+          <h3 className="font-semibold text-gray-900">Suggested matches ({suggestions.length})</h3>
+          <p className="text-xs text-gray-500 mb-2">
+            Based on matches you made before. Nothing happens until you press Accept.
+          </p>
+          <div className="divide-y divide-gray-200 max-h-60 overflow-auto">
+            {suggestions.map((s) => {
+              const bank = s.bankKeys.map(bankRow);
+              const books = s.bookGuids.map(booksRow);
+              return (
+                <div key={sugId(s)} className="flex items-center justify-between gap-4 py-2 text-sm">
+                  <div className="min-w-0">
+                    <b>₹{rupees(sum(bank))}</b> {bank.map((r) => r.party).join(', ')} ({fmtDate(bank[0].date)}) ↔{' '}
+                    {books.map((r) => r.party).join(', ')} ({books.map((r) => fmtDate(r.date)).join(', ')})
+                    <div className="text-xs text-gray-500">{s.reason}</div>
+                  </div>
+                  <div className="flex gap-2 flex-none">
+                    <button
+                      onClick={() => doMatch(s.bankKeys, s.bookGuids, 'Accepted suggestion')}
+                      disabled={busy}
+                      className="px-3 py-1 text-xs bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
+                    >
+                      Accept
+                    </button>
+                    <button
+                      onClick={() => setDismissed((d) => new Set(d).add(sugId(s)))}
+                      className="px-3 py-1 text-xs border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="bg-gray-100 rounded-lg px-4 py-2.5 text-sm text-gray-700">
         <b>Matching by hand:</b> click a row on each side, then press <b>Match</b> — or{' '}
