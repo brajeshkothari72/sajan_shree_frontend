@@ -233,6 +233,49 @@ class ApiService {
     });
   }
 
+  // Bank reconciliation.
+  //
+  // The backend cannot reach Tally, so this panel never asks Tally anything. It
+  // asks the till to read the bank ledger and upload a snapshot
+  // (requestBooksSync), waits for that (getBooksStatus), and reconciles the
+  // snapshot against the uploaded statement (getReconResult).
+  getReconStatements() {
+    return this.request("/reconciliation/statements");
+  }
+
+  uploadBankStatement(base64) {
+    return this.request("/reconciliation/statements", {
+      method: "POST",
+      body: JSON.stringify({ bankProfile: "sbi", base64 }),
+    });
+  }
+
+  requestBooksSync(accountNumber, from, to) {
+    return this.request("/reconciliation/books-sync", {
+      method: "POST",
+      body: JSON.stringify({ accountNumber, from, to }),
+    });
+  }
+
+  getBooksStatus(accountNumber, from, to) {
+    return this.request(`/reconciliation/books-status?accountNumber=${encodeURIComponent(accountNumber)}&from=${from}&to=${to}`);
+  }
+
+  getReconResult(accountNumber, from, to) {
+    return this.request(`/reconciliation/result?accountNumber=${encodeURIComponent(accountNumber)}&from=${from}&to=${to}`);
+  }
+
+  createManualMatch(accountNumber, match) {
+    return this.request("/reconciliation/manual-matches", {
+      method: "POST",
+      body: JSON.stringify({ accountNumber, ...match }),
+    });
+  }
+
+  undoManualMatch(id) {
+    return this.request(`/reconciliation/manual-matches/${id}/undo`, { method: "POST" });
+  }
+
   // Add more API methods as needed...
 }
 

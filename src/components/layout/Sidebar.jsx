@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Home, Package, ShoppingCart, Boxes, Factory,
-  Users, Truck, FileText, BarChart, UserCheck, Smartphone, X
+  Users, Truck, FileText, BarChart, UserCheck, Smartphone, Landmark, X
 } from 'lucide-react';
 
 const Sidebar = ({ expanded, mobile, onClose }) => {
@@ -17,11 +17,12 @@ const Sidebar = ({ expanded, mobile, onClose }) => {
     { path: '/invoices', name: 'Invoicing', icon: FileText },
     { path: '/reports', name: 'Reports', icon: BarChart },
     { path: '/dispatch', name: 'Dispatch Slips', icon: Smartphone },
+    { path: '/reconciliation', name: 'Reconciliation', icon: Landmark },
     { path: '/users', name: 'Users', icon: UserCheck },
   ];
 
   // Temporarily showing only Dashboard + Orders; other tabs stay defined above, just hidden.
-  const VISIBLE_PATHS = ['/dashboard', '/orders', '/dispatch'];
+  const VISIBLE_PATHS = ['/dashboard', '/orders', '/dispatch', '/reconciliation'];
   const visibleNavItems = navItems.filter((item) => VISIBLE_PATHS.includes(item.path));
 
   const showLabels = expanded || mobile;
