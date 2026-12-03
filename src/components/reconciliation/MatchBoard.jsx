@@ -18,7 +18,7 @@ const rupees = (n) =>
 const sum = (rows) => rows.reduce((s, r) => s + Number(r.amount || 0), 0);
 const fmtDate = (iso) =>
   iso
-    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' })
+    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
     : '—';
 const byDate = (a, b) => (a.date || '').localeCompare(b.date || '') || a.amount - b.amount;
 
@@ -228,8 +228,8 @@ const MatchBoard = ({ result, accountNumber }) => {
             ₹{rupees(row.amount)}
           </span>
         </div>
-        <div className="font-semibold text-gray-900 truncate">{row.party}</div>
-        <div className="text-xs text-gray-500 truncate" title={side === 'bank' ? row.narration : row.voucher}>
+        <div className="font-semibold text-gray-900 break-words">{row.party}</div>
+        <div className="text-xs text-gray-500 break-words">
           {side === 'bank' ? row.narration : row.voucher}
         </div>
         {row.ambiguous && (
@@ -375,6 +375,46 @@ const MatchBoard = ({ result, accountNumber }) => {
           </section>
         ))}
       </div>
+
+      <details className="bg-white rounded-lg shadow px-4 py-3">
+        <summary className="cursor-pointer font-semibold text-blue-900">
+          Matched automatically ({(result.matchedPairs || []).length})
+        </summary>
+        <div className="mt-2 overflow-auto max-h-[60vh]">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-gray-500 sticky top-0 bg-white">
+              <tr>
+                <th className="py-1 pr-3">Bank date</th>
+                <th className="pr-3">Bank</th>
+                <th className="pr-3 text-right">Amount</th>
+                <th className="pr-3">Tally date</th>
+                <th className="pr-3">Tally</th>
+                <th>Match</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 align-top">
+              {(result.matchedPairs || []).map((p, i) => (
+                <tr key={i}>
+                  <td className="py-1.5 pr-3 whitespace-nowrap">{fmtDate(p.bank.date)}</td>
+                  <td className="pr-3">
+                    <div className="font-semibold">{p.bank.party}</div>
+                    <div className="text-xs text-gray-500 break-words">{p.bank.narration}</div>
+                  </td>
+                  <td className={`pr-3 text-right tabular-nums font-semibold whitespace-nowrap ${p.bank.direction === 'in' ? 'text-green-700' : 'text-red-700'}`}>
+                    {p.bank.direction === 'in' ? '+' : '−'}₹{rupees(p.bank.amount)}
+                  </td>
+                  <td className="pr-3 whitespace-nowrap">{fmtDate(p.books.date)}</td>
+                  <td className="pr-3">
+                    <div className="font-semibold">{p.books.party}</div>
+                    <div className="text-xs text-gray-500">{p.books.voucher}</div>
+                  </td>
+                  <td className="text-xs">{p.confidence === 'high' ? 'name agrees' : 'amount & date only'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
 
       <details className="bg-white rounded-lg shadow px-4 py-3">
         <summary className="cursor-pointer font-semibold text-blue-900">
