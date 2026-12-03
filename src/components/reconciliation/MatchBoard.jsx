@@ -381,14 +381,24 @@ const MatchBoard = ({ result, accountNumber }) => {
           Matched automatically ({(result.matchedPairs || []).length})
         </summary>
         <div className="mt-2 overflow-auto max-h-[60vh]">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm table-fixed">
+            <colgroup>
+              <col className="w-[8%]" />
+              <col className="w-[20%]" />
+              <col className="w-[10%]" />
+              <col className="w-[8%]" />
+              <col className="w-[22%]" />
+              <col className="w-[10%]" />
+              <col className="w-[10%]" />
+            </colgroup>
             <thead className="text-left text-xs text-gray-500 sticky top-0 bg-white">
               <tr>
                 <th className="py-1 pr-3">Bank date</th>
                 <th className="pr-3">Bank</th>
-                <th className="pr-3 text-right">Amount</th>
+                <th className="pr-3 text-right">Bank amount</th>
                 <th className="pr-3">Tally date</th>
                 <th className="pr-3">Tally</th>
+                <th className="pr-3 text-right">Tally amount</th>
                 <th>Match</th>
               </tr>
             </thead>
@@ -407,6 +417,9 @@ const MatchBoard = ({ result, accountNumber }) => {
                   <td className="pr-3">
                     <div className="font-semibold">{p.books.party}</div>
                     <div className="text-xs text-gray-500">{p.books.voucher}</div>
+                  </td>
+                  <td className={`pr-3 text-right tabular-nums font-semibold whitespace-nowrap ${p.books.direction === 'in' ? 'text-green-700' : 'text-red-700'}`}>
+                    {p.books.direction === 'in' ? '+' : '−'}₹{rupees(p.books.amount)}
                   </td>
                   <td className="text-xs">{p.confidence === 'high' ? 'name agrees' : 'amount & date only'}</td>
                 </tr>
