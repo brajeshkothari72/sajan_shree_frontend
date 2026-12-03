@@ -346,11 +346,14 @@ const MatchBoard = ({ result, accountNumber }) => {
           onto a row in the other only works if both are on screen. */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         {[
-          { side: 'bank', title: 'In the bank statement, not found in Tally', hint: 'Money that moved with no voucher — or one you can pair up on the right.', rows: bankRows, total: data.bankOnly.length },
-          { side: 'books', title: 'In Tally, not found in the bank statement', hint: 'Vouchers with no bank movement yet — or one you can pair up on the left.', rows: booksRows, total: data.booksOnly.length },
+          { side: 'bank', title: 'Bank Statement', sub: 'Not found in Tally', hint: 'Money that moved with no voucher — or one you can pair up on the right.', rows: bankRows, total: data.bankOnly.length },
+          { side: 'books', title: 'Tally Vouchers', sub: 'Not found in the bank statement', hint: 'Vouchers with no bank movement yet — or one you can pair up on the left.', rows: booksRows, total: data.booksOnly.length },
         ].map((col) => (
           <section key={col.side}>
-            <h3 className="font-semibold text-blue-900">{col.title}</h3>
+            <h3 className="text-2xl font-extrabold text-blue-900 tracking-tight">
+              {col.title}
+              <span className="ml-3 text-base font-bold text-amber-600">{col.sub} · {col.total}</span>
+            </h3>
             <p className="text-xs text-gray-500 mb-2">{col.hint}</p>
             <div className="max-h-[62vh] overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-1 min-h-[80px]">
               {col.rows.length ? (
